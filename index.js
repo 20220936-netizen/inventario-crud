@@ -13,8 +13,48 @@ let productos = [
 ];
 let siguienteId = 4;
 
+function datosValidos(datos) {
+  if (!datos.nombre || datos.nombre.trim() === '') return false;
+  if (datos.precio === '' || isNaN(datos.precio)) return false;
+  if (datos.stock === '' || isNaN(datos.stock)) return false;
+  return true;
+}
+
 app.get('/productos', (req, res) => {
   res.json(productos);
+});
+
+app.post('/productos', (req, res) => {
+  if (!datosValidos(req.body)) {
+    return res.status(400).json({ mensaje: 'Todos los campos son obligatorios' });
+  }
+  const producto = {
+    id: siguienteId++,
+    nombre: req.body.nombre,
+    precio: Number(req.body.precio),
+    stock: Number(req.body.stock)
+  };
+  productos.push(producto);
+  res.status(201).json(producto);
+});
+
+app.put('/productos/:id', (req, res) => {
+  const producto = productos.find(p => p.id === Number(req.params.id));
+  if (!producto) {
+    return res.status(404).json({ mensaje: 'Producto no encontrado' });
+  }
+  if (!datosValidos(req.body)) {
+    return res.status(400).json({ mensaje: 'Todos los campos son obligatorios' });
+  }
+  producto.nombre = req.body.nombre;
+  producto.precio = Number(req.body.precio);
+  producto.stock = Number(req.body.stock);
+  res.json(producto);
+});
+
+app.delete('/productos/:id', (req, res) => {
+  productos = productos.filter(p => p.id !== Number(req.params.id));
+  res.json({ mensaje: 'Producto eliminado' });
 });
 
 app.listen(PUERTO, () => {
