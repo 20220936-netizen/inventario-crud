@@ -56,6 +56,7 @@
             <td>${p.stock}</td>
             <td>
               <button onclick="editar(${p.id})">Editar</button>
+              <button onclick="eliminar(${p.id})">Eliminar</button>
             </td>
           </tr>`;
       });
@@ -91,7 +92,14 @@
       document.getElementById('titulo').textContent = 'Editar producto';
     }
 
+    async function eliminar(id) {
+      if (!confirm('¿Seguro que quieres eliminar este producto?')) return;
+      await fetch('/productos/' + id, { method: 'DELETE' });
+      cargarProductos();
+    }
+
     cargarProductos();
   </script>
 </body>
 </html>
+
